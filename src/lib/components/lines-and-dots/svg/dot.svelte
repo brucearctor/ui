@@ -11,7 +11,7 @@
   type Props = {
     point: [number, number];
     category?: string;
-    classification?: string;
+    classification?: string | null;
     r?: number;
     icon?: IconName;
     strokeWidth?: number;
