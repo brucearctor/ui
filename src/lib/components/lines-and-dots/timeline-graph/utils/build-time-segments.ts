@@ -10,6 +10,7 @@ import type { TimeSegment } from '../types';
 
 function getGroupStartMs(group: EventGroup): number | null {
   const { eventTime } = group.initialEvent;
+
   if (isNullish(eventTime)) {
     return null;
   }
