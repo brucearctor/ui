@@ -30,6 +30,7 @@
     viewportHeight: number | undefined;
     readOnly?: boolean;
     error?: boolean;
+    onTimelineInit?: (timeline: Timeline) => void;
   }
 
   let {
@@ -40,6 +41,7 @@
     viewportHeight,
     readOnly = false,
     error = false,
+    onTimelineInit,
   }: Props = $props();
 
   const { height, gutter, radius } = TimelineConfig;
@@ -58,6 +60,10 @@
 
   const viewport = new Viewport({ startTimeMs: 0, endTimeMs: 0 });
   const scale = new TimelineScale({ timeline, viewport });
+
+  $effect(() => {
+    onTimelineInit?.(timeline);
+  });
 
   $effect(() => {
     viewport.setSize(timelineWidth, 0);

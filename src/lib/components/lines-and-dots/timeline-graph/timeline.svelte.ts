@@ -110,6 +110,21 @@ export class Timeline {
     );
   }
 
+  readonly collapsibleSegments = $derived(
+    this.segments.filter((segment) => this.isTimeSegmentCollapsible(segment)),
+  );
+
+  readonly hasCollapsibleSegments = $derived(
+    this.collapsibleSegments.length > 0,
+  );
+
+  readonly allCollapsibleSegmentsCollapsed = $derived(
+    this.hasCollapsibleSegments &&
+      this.collapsibleSegments.every((segment) =>
+        this.isTimeSegmentCollapsed(segment),
+      ),
+  );
+
   toggleTimeSegment(segment: TimeSegment): void {
     const key = segment.timespan.key;
     if (this.#collapsedSegmentKeys.has(key)) {
@@ -119,6 +134,28 @@ export class Timeline {
     }
 
     this.#expandNonCollapsibleSegments();
+  }
+
+  expandAllCollapsibleSegments(): void {
+    this.#collapsedSegmentKeys.clear();
+  }
+
+  collapseAllCollapsibleSegments(): void {
+    let collapsed = true;
+
+    // This is a while loop because collapsing segments shrinks the expanded
+    // duration, which can push additional segments past the threshold.
+    while (collapsed) {
+      collapsed = false;
+      for (const segment of this.segments) {
+        const key = segment.timespan.key;
+        if (this.#collapsedSegmentKeys.has(key)) continue;
+        if (this.isTimeSegmentCollapsible(segment)) {
+          this.#collapsedSegmentKeys.add(key);
+          collapsed = true;
+        }
+      }
+    }
   }
 
   #expandNonCollapsibleSegments(): void {

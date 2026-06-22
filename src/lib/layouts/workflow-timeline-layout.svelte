@@ -5,6 +5,7 @@
   import EventHistoryLegend from '$lib/components/lines-and-dots/event-history-legend.svelte';
   import EventTypeFilter from '$lib/components/lines-and-dots/event-type-filter.svelte';
   import TimelineGraph from '$lib/components/lines-and-dots/timeline-graph/timeline-graph.svelte';
+  import type { Timeline } from '$lib/components/lines-and-dots/timeline-graph/timeline.svelte';
   import WorkflowError from '$lib/components/lines-and-dots/workflow-error.svelte';
   import DownloadEventHistoryModal from '$lib/components/workflow/download-event-history-modal.svelte';
   import InputAndResults from '$lib/components/workflow/input-and-results.svelte';
@@ -90,6 +91,17 @@
       goto,
     );
   };
+
+  let timeline = $state<Timeline>();
+
+  const onToggleIdleTime = () => {
+    if (!timeline) return;
+    if (timeline.allCollapsibleSegmentsCollapsed) {
+      timeline.expandAllCollapsibleSegments();
+    } else {
+      timeline.collapseAllCollapsibleSegments();
+    }
+  };
 </script>
 
 <InputAndResults />
@@ -122,6 +134,19 @@
           on:click={onSort}
           size="sm">{reverseSort ? 'Descending' : 'Ascending'}</ToggleButton
         >
+        <ToggleButton
+          leadingIcon={timeline?.allCollapsibleSegmentsCollapsed
+            ? 'expand'
+            : 'collapse'}
+          data-testid="toggle-idle-time"
+          disabled={!timeline?.hasCollapsibleSegments}
+          on:click={onToggleIdleTime}
+          size="sm"
+        >
+          {timeline?.allCollapsibleSegmentsCollapsed
+            ? translate('workflows.show-idle-time')
+            : translate('workflows.hide-idle-time')}
+        </ToggleButton>
         <EventTypeFilter compact={false} />
         <ToggleButton
           disabled={isNotPending}
@@ -157,6 +182,7 @@
         {groups}
         viewportHeight={undefined}
         error={Boolean(workflowTaskFailedError)}
+        onTimelineInit={(t) => (timeline = t)}
       />
     </div>
   {/if}
