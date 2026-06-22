@@ -108,7 +108,7 @@ export function maxDate(...validTimes: ValidTime[]): Date {
 }
 
 export function formatDuration(
-  duration: Duration | string,
+  duration: Duration | string | null,
   delimiter = ', ',
 ): string {
   if (duration === null || !duration) return '';
@@ -318,7 +318,7 @@ export const fromDurationToNumber = (duration: string): string => {
   return duration?.replace('s', '');
 };
 
-export const fromNumberToDuration = (duration: string): string => {
+export const fromNumberToDuration = (duration: string): string | undefined => {
   if (!duration) return undefined;
   return duration + 's';
 };
