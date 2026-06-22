@@ -14,14 +14,14 @@
   let { scale, timelineHeight, readOnly = false, onToggle }: Props = $props();
 
   const { radius } = TimelineConfig;
-  const ZIGZAG_HALF_WIDTH = 3;
+  const ZIGZAG_HALF_WIDTH = 8;
 
   const collapsibleSegments = $derived(
     scale.segments.filter((s) => s.isCollapsible),
   );
 
   const zigzagPath = (xStart: number, xEnd: number, height: number) => {
-    const step = 6;
+    const step = 12;
     let d = `M ${xStart} 0`;
     let y = 0;
     let toRight = true;
@@ -106,11 +106,15 @@
 <style lang="postcss">
   .zigzag-halo {
     stroke: var(--color-surface-primary);
+    stroke-dasharray: 1 4;
+    stroke-linecap: round;
   }
 
   .zigzag {
     stroke: currentColor;
-    opacity: 0.55;
+    stroke-dasharray: 1 4;
+    stroke-linecap: round;
+    opacity: 0.35;
   }
 
   .zigzag-label {
@@ -129,6 +133,6 @@
 
   .toggle-handle:hover,
   .toggle-handle:focus-visible {
-    opacity: 0.25;
+    opacity: 0.2;
   }
 </style>
