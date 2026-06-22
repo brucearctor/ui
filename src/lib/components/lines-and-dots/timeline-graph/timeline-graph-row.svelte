@@ -2,8 +2,6 @@
   import { cva } from 'class-variance-authority';
   import { onMount } from 'svelte';
 
-  import { page } from '$app/state';
-
   import PayloadSummary from '$lib/components/payload/payload-summary.svelte';
   import { translate } from '$lib/i18n/translate';
   import type { EventGroup } from '$lib/models/event-groups/event-groups';
@@ -206,7 +204,7 @@
       pointer-events="all"
     />
   {/if}
-  {#each points as x, index}
+  {#each points as x, index (index)}
     {@const nextPoint = points[index + 1]}
     {@const showText = textIndex === index}
     {#if nextPoint}
@@ -228,7 +226,7 @@
         startPoint={[x, y]}
         endPoint={[canvasWidth - gutter, y]}
         category={pendingActivity
-          ? pendingActivity.attempt > 1
+          ? (pendingActivity.attempt ?? 0 > 1)
             ? 'retry'
             : 'pending'
           : group.category}
