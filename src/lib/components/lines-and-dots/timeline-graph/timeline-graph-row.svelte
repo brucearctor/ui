@@ -46,6 +46,7 @@
   const { height, gutter, radius } = TimelineConfig;
 
   let hovering = $state(false);
+  let focused = $state(false);
 
   const timelineWidth = $derived(canvasWidth - 2 * gutter);
   const pendingActivity = $derived(group?.pendingActivity);
@@ -126,6 +127,15 @@
     hovering = false;
   };
 
+  const onFocus = (event: FocusEvent) => {
+    if (readOnly) return;
+    focused = (event.currentTarget as Element)?.matches(':focus-visible');
+  };
+
+  const onBlur = () => {
+    focused = false;
+  };
+
   const activityTaskScheduled = $derived(
     group.eventList.find(isActivityTaskStartedEvent),
   );
@@ -166,7 +176,7 @@
   });
 </script>
 
-{#if hovering}
+{#if hovering || focused}
   <foreignObject
     x={points[0] - radius * 1.5}
     y={y - radius * 1.5}
@@ -188,6 +198,8 @@
   onkeydown={onKeydown}
   onmouseenter={onMouseEnter}
   onmouseleave={onMouseLeave}
+  onfocus={onFocus}
+  onblur={onBlur}
   class="relative cursor-pointer"
   {height}
 >
