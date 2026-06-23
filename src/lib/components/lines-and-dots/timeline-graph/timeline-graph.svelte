@@ -195,9 +195,6 @@
             />
           {/key}
         {/if}
-      {/each}
-      {#each filteredGroups as group, index (group.id)}
-        {@const y = (index + 2) * height + activeGroupsHeightAboveGroup(index)}
         {#if !readOnly && $activeGroups.includes(group.id)}
           <GroupDetailsRow
             y={y + 1.33 * radius}
