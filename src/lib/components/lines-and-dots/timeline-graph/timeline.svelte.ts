@@ -50,24 +50,26 @@ export class Timeline {
   readonly eventGroups = $derived.by(() => this.#getEventGroups());
   readonly workflowTimespan = $derived.by(() => {
     const fullEventHistory = this.#getFullEventHistory();
+    const end = this.workflow.endTime ?? this.#getCurrentTimeMs();
 
-    const earliestStartTime = minDate(
-      ...[
-        ...fullEventHistory
-          .map((wfEvent) => wfEvent?.eventTime)
-          .filter(isNotNullish),
-        this.workflow.executionTime,
-      ],
-    );
+    const startCandidates = [
+      ...fullEventHistory.map((wfEvent) => wfEvent?.eventTime),
+      this.workflow.executionTime,
+    ].filter(isNotNullish);
+
+    const earliestStartTime = startCandidates.length
+      ? minDate(...startCandidates)
+      : undefined;
+
+    const start =
+      (isWorkflowDelayed(this.workflow) && this.workflow.startTime
+        ? this.workflow.startTime
+        : earliestStartTime) ??
+      this.workflow.startTime ??
+      end;
 
     return Timespan.coerce(
-      {
-        start:
-          isWorkflowDelayed(this.workflow) && this.workflow.startTime
-            ? this.workflow.startTime
-            : earliestStartTime,
-        end: this.workflow.endTime ?? this.#getCurrentTimeMs(),
-      },
+      { start, end },
       { endUnbounded: !this.workflow.endTime },
     );
   });
