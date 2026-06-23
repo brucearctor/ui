@@ -58,15 +58,7 @@
   {#if seg.isCollapsed}
     {@const half = Math.min(ZIGZAG_HALF_WIDTH, (seg.endPx - seg.startPx) / 4)}
     {@const d = zigzagPath(labelX - half, labelX + half, timelineHeight)}
-    <path
-      class="zigzag-halo"
-      {d}
-      fill="none"
-      stroke-width="3"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    />
-    <path class="zigzag" {d} fill="none" stroke-width="1" />
+    <path class="zigzag" {d} fill="none" stroke-width="0.5" />
     <text
       class="zigzag-label"
       font-size="10"
@@ -97,23 +89,14 @@
 {/each}
 
 <style lang="postcss">
-  .zigzag-halo {
-    stroke: var(--color-surface-primary);
-    stroke-dasharray: 1 4;
-    stroke-linecap: round;
-  }
-
   .zigzag {
-    stroke: currentColor;
-    stroke-dasharray: 1 4;
+    stroke: rgb(var(--color-text-subtle));
+    stroke-dasharray: 2 4;
     stroke-linecap: round;
-    opacity: 0.35;
   }
 
   .zigzag-label {
-    @apply fill-current;
-
-    opacity: 0.7;
+    fill: rgb(var(--color-text-subtle));
   }
 
   .toggle-handle {
