@@ -172,7 +172,16 @@
         {startTime}
         {scale}
       />
+      <g transform="translate({gutter}, 0)">
+        <TimelineCollapsedOverlay
+          {scale}
+          {timelineHeight}
+          {readOnly}
+          onToggle={toggleSegment}
+        />
+      </g>
       <WorkflowRow {workflow} y={height} length={canvasWidth} />
+
       {#each filteredGroups as group, index (group.id)}
         {@const y = (index + 2) * height + activeGroupsHeightAboveGroup(index)}
         {#if !viewportHeight || (y > scrollY - 2 * height && y < scrollY + viewportHeight * height)}
@@ -187,14 +196,6 @@
           {/key}
         {/if}
       {/each}
-      <g transform="translate({gutter}, 0)">
-        <TimelineCollapsedOverlay
-          {scale}
-          {timelineHeight}
-          {readOnly}
-          onToggle={toggleSegment}
-        />
-      </g>
       {#each filteredGroups as group, index (group.id)}
         {@const y = (index + 2) * height + activeGroupsHeightAboveGroup(index)}
         {#if !readOnly && $activeGroups.includes(group.id)}
