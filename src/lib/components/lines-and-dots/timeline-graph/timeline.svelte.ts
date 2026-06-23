@@ -11,7 +11,7 @@ import { Timespan } from './timespan';
 import type { TimeSegment, TimeSegmentKey } from './types';
 import { buildTimeSegments } from './utils/build-time-segments';
 
-const DEFAULT_DURATION_THRESHOLD_RATIO = 0.2;
+const DEFAULT_DURATION_THRESHOLD_RATIO = 0.1;
 
 interface TimelineInit {
   getFullEventHistory: () => WorkflowEvents;
@@ -23,6 +23,7 @@ interface TimelineInit {
 
 export class Timeline {
   #collapsedSegmentKeys = new SvelteSet<TimeSegmentKey>();
+  #hasUserToggled = false;
 
   #getFullEventHistory: () => WorkflowEvents;
   #getWorkflow: () => WorkflowExecution;
@@ -78,6 +79,11 @@ export class Timeline {
     });
   });
 
+  // Uses raw set membership, not isTimeSegmentCollapsed, for two reasons:
+  // isTimeSegmentCollapsible reads expandedDurationMs, so the guarded check
+  // would be circular; and excluding every intended-collapsed segment (even
+  // ones temporarily too small to collapse) keeps the denominator stable so
+  // expanding one large gap can't cascade borderline gaps open.
   readonly expandedDurationMs = $derived.by(() =>
     this.segments.reduce(
       (sum, segment) =>
@@ -126,21 +132,33 @@ export class Timeline {
   );
 
   toggleTimeSegment(segment: TimeSegment): void {
+    this.#hasUserToggled = true;
     const key = segment.timespan.key;
     if (this.#collapsedSegmentKeys.has(key)) {
       this.#collapsedSegmentKeys.delete(key);
     } else {
       this.#collapsedSegmentKeys.add(key);
     }
-
-    this.#expandNonCollapsibleSegments();
   }
 
-  expandAllCollapsibleSegments(): void {
+  expandAllSegments(): void {
+    this.#hasUserToggled = true;
     this.#collapsedSegmentKeys.clear();
   }
 
-  collapseAllCollapsibleSegments(): void {
+  collapseAllSegments(): void {
+    this.#hasUserToggled = true;
+    this.#collapseAllSegments();
+  }
+
+  collapseAllSegmentsByDefault(): void {
+    if (this.#hasUserToggled) return;
+    this.#collapseAllSegments();
+  }
+
+  #collapseAllSegments(): void {
+    // purposefully not setting this.#hasUserToggled = true
+    // here. Only public facing methods should set flag.
     let collapsed = true;
 
     // This is a while loop because collapsing segments shrinks the expanded
@@ -153,30 +171,6 @@ export class Timeline {
         if (this.isTimeSegmentCollapsible(segment)) {
           this.#collapsedSegmentKeys.add(key);
           collapsed = true;
-        }
-      }
-    }
-  }
-
-  #expandNonCollapsibleSegments(): void {
-    let pruned = true;
-    // map not used reactively
-    // eslint-disable-next-line svelte/prefer-svelte-reactivity
-    const segmentsByTimespanKey = new Map(
-      this.segments.map((s) => [s.timespan.key, s]),
-    );
-
-    // This is a while loop because uncollapsing segments
-    // could trigger the need to uncollapse new segments.
-    while (pruned) {
-      pruned = false;
-      // creating an array from the iterable because we potentiaally
-      // mutate the array and want to iterate over a snapshot of the iterable
-      for (const key of Array.from(this.#collapsedSegmentKeys)) {
-        const segment = segmentsByTimespanKey.get(key);
-        if (!segment || !this.isTimeSegmentCollapsible(segment)) {
-          this.#collapsedSegmentKeys.delete(key);
-          pruned = true;
         }
       }
     }

@@ -94,12 +94,17 @@
 
   let timeline = $state<Timeline>();
 
+  const handleTimelineInit = (t: Timeline) => {
+    timeline = t;
+    timeline.collapseAllSegmentsByDefault();
+  };
+
   const onToggleIdleTime = () => {
     if (!timeline) return;
     if (timeline.allCollapsibleSegmentsCollapsed) {
-      timeline.expandAllCollapsibleSegments();
+      timeline.expandAllSegments();
     } else {
-      timeline.collapseAllCollapsibleSegments();
+      timeline.collapseAllSegments();
     }
   };
 </script>
@@ -144,8 +149,8 @@
           size="sm"
         >
           {timeline?.allCollapsibleSegmentsCollapsed
-            ? translate('workflows.show-idle-time')
-            : translate('workflows.hide-idle-time')}
+            ? translate('workflows.expand-idle-time')
+            : translate('workflows.collapse-idle-time')}
         </ToggleButton>
         <EventTypeFilter compact={false} />
         <ToggleButton
@@ -182,7 +187,7 @@
         {groups}
         viewportHeight={undefined}
         error={Boolean(workflowTaskFailedError)}
-        onTimelineInit={(t) => (timeline = t)}
+        onTimelineInit={handleTimelineInit}
       />
     </div>
   {/if}

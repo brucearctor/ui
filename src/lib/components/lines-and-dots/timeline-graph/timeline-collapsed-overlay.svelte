@@ -38,11 +38,22 @@
     if (readOnly) return;
     onToggle(segmentKey);
   };
+
+  const handleKeydown = (e: KeyboardEvent, segmentKey: string) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      handleToggle(segmentKey);
+    }
+  };
 </script>
 
 {#each collapsibleSegments as seg (seg.key)}
   {@const labelX = (seg.startPx + seg.endPx) / 2}
   {@const labelY = timelineHeight + radius * 2}
+  {@const distance = formatDistanceAbbreviated({
+    start: new Date(seg.startTimeMs),
+    end: new Date(seg.endTimeMs),
+  })}
   {#if seg.isCollapsed}
     {@const half = Math.min(ZIGZAG_HALF_WIDTH, (seg.endPx - seg.startPx) / 4)}
     {@const d = zigzagPath(labelX - half, labelX + half, timelineHeight)}
@@ -62,43 +73,22 @@
       x={labelX - radius}
       y={labelY + 3}
     >
-      {formatDistanceAbbreviated({
-        start: new Date(seg.startTimeMs),
-        end: new Date(seg.endTimeMs),
-      })}
+      {distance}
     </text>
-    {#if !readOnly}
-      <rect
-        role="button"
-        tabindex="0"
-        aria-label={`Expand ${formatDistanceAbbreviated({
-          start: new Date(seg.startTimeMs),
-          end: new Date(seg.endTimeMs),
-        })} of skipped time`}
-        class="toggle-handle"
-        x={seg.startPx}
-        y={0}
-        width={seg.endPx - seg.startPx}
-        height={timelineHeight}
-        onclick={() => handleToggle(seg.key)}
-        onkeypress={() => handleToggle(seg.key)}
-      />
-    {/if}
-  {:else if !readOnly}
+  {/if}
+  {#if !readOnly}
     <rect
       role="button"
       tabindex="0"
-      aria-label={`Collapse ${formatDistanceAbbreviated({
-        start: new Date(seg.startTimeMs),
-        end: new Date(seg.endTimeMs),
-      })} of idle time`}
+      aria-pressed={seg.isCollapsed}
+      aria-label={`Collapse ${distance} time segment`}
       class="toggle-handle"
       x={seg.startPx}
       y={0}
       width={seg.endPx - seg.startPx}
       height={timelineHeight}
       onclick={() => handleToggle(seg.key)}
-      onkeypress={() => handleToggle(seg.key)}
+      onkeydown={(e) => handleKeydown(e, seg.key)}
     />
   {/if}
 {/each}
