@@ -104,7 +104,10 @@ export const toEvent = (
   );
 };
 
-export const toEventHistory = (events: HistoryEvent[]): WorkflowEvents => {
+export const toEventHistory = (
+  events: HistoryEvent[],
+  cache?: WeakMap<HistoryEvent, WorkflowEvent>,
+): WorkflowEvents => {
   const failedEvent = events.findLast(isWorkflowTaskFailedEventDueToReset);
   const shouldNotAddBillableAction = (event: WorkflowEvent): boolean => {
     if (failedEvent) return Number(event.id) < Number(failedEvent.eventId);
@@ -112,9 +115,16 @@ export const toEventHistory = (events: HistoryEvent[]): WorkflowEvents => {
   };
 
   const processedWorkflowTaskIds = new Set<string>();
-  return events.map((event) =>
-    toEvent(event, { shouldNotAddBillableAction, processedWorkflowTaskIds }),
-  );
+  return events.map((event) => {
+    const cached = cache?.get(event);
+    if (cached) return cached;
+    const converted = toEvent(event, {
+      shouldNotAddBillableAction,
+      processedWorkflowTaskIds,
+    });
+    cache?.set(event, converted);
+    return converted;
+  });
 };
 
 export const isEvent = (event: unknown): event is WorkflowEvent => {

@@ -95,6 +95,8 @@ export const fetchAllEvents = async ({
   signal,
   historySize,
 }: FetchEventsParameters): Promise<CommonHistoryEvent[]> => {
+  const eventCache = new WeakMap<HistoryEvent, WorkflowEvent>();
+
   const onStart = () => {
     if (!signal) return;
     fullEventHistory.set([]);
@@ -102,7 +104,7 @@ export const fetchAllEvents = async ({
 
   const onUpdate = (full, current) => {
     if (!signal) return;
-    fullEventHistory.set([...toEventHistory(full.history?.events)]);
+    fullEventHistory.set(toEventHistory(full.history?.events, eventCache));
     const next = current?.history?.events;
     const hasNewHistory =
       historySize &&
