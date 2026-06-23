@@ -153,8 +153,8 @@
           size="sm"
         >
           {timeline?.allCollapsibleSegmentsCollapsed
-            ? translate('workflows.expand-idle-time')
-            : translate('workflows.collapse-idle-time')}
+            ? translate('workflows.show-idle-time')
+            : translate('workflows.hide-idle-time')}
         </ToggleButton>
         <EventTypeFilter compact={false} />
         <ToggleButton
