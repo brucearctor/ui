@@ -143,6 +143,7 @@ export const Strings = {
   'timeline-tab': 'Timeline',
   'hide-idle-time': 'Hide idle time',
   'show-idle-time': 'Show idle time',
+  'hide-idle-time-segment': 'Hide {{distance}} time segment',
   'history-tab': 'Event History',
   'workflow-history': 'Workflow History',
   'workers-tab': 'Workers',

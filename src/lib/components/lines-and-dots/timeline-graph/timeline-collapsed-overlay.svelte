@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { translate } from '$lib/i18n/translate';
   import { formatDistanceAbbreviated } from '$lib/utilities/format-time';
 
   import { TimelineConfig } from '../constants';
@@ -81,7 +82,9 @@
       role="button"
       tabindex="0"
       aria-pressed={seg.isCollapsed}
-      aria-label={`Collapse ${distance} time segment`}
+      aria-label={translate('workflows.hide-idle-time-segment', {
+        distance,
+      })}
       class="toggle-handle"
       x={seg.startPx}
       y={0}

@@ -52,7 +52,7 @@ test.describe('Timeline collapse idle time', () => {
     }) => {
       const toggle = page.getByTestId('toggle-idle-time');
       await expect(toggle).toBeEnabled();
-      await expect(toggle).toContainText('Expand idle time');
+      await expect(toggle).toContainText('Show idle time');
     });
 
     test('expands and re-collapses idle time from the header toggle', async ({
@@ -61,10 +61,10 @@ test.describe('Timeline collapse idle time', () => {
       const toggle = page.getByTestId('toggle-idle-time');
 
       await toggle.click();
-      await expect(toggle).toContainText('Collapse idle time');
+      await expect(toggle).toContainText('Hide idle time');
 
       await toggle.click();
-      await expect(toggle).toContainText('Expand idle time');
+      await expect(toggle).toContainText('Show idle time');
     });
 
     test('exposes an accessible per-segment toggle reflecting pressed state', async ({
