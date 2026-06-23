@@ -15,7 +15,7 @@
   import { translate } from '$lib/i18n/translate';
   import { groupEvents } from '$lib/models/event-groups';
   import { clearActives } from '$lib/stores/active-events';
-  import { eventFilterSort } from '$lib/stores/event-view';
+  import { collapseIdleTime, eventFilterSort } from '$lib/stores/event-view';
   import {
     currentEventHistory,
     filteredEventHistory,
@@ -96,15 +96,19 @@
 
   const handleTimelineInit = (t: Timeline) => {
     timeline = t;
-    timeline.collapseAllSegmentsByDefault();
+    if ($collapseIdleTime === 'on') {
+      timeline.collapseAllSegmentsByDefault();
+    }
   };
 
   const onToggleIdleTime = () => {
     if (!timeline) return;
     if (timeline.allCollapsibleSegmentsCollapsed) {
       timeline.expandAllSegments();
+      $collapseIdleTime = 'off';
     } else {
       timeline.collapseAllSegments();
+      $collapseIdleTime = 'on';
     }
   };
 </script>
